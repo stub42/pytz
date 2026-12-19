@@ -680,6 +680,17 @@ class LocalTestCase(unittest.TestCase):
         loc_time = loc_tz.localize(datetime(1, 1, 1))
         self.assertEqual(loc_time.date(), datetime(1, 1, 1).date())
 
+    def testLocalizeWithUnrepresentableUtc(self):
+        for zonename, wall_time, expected_offset in [
+                ('Asia/Tokyo', datetime.min, timedelta(hours=9, minutes=19)),
+                ('US/Pacific', datetime.max, timedelta(hours=-8)),
+        ]:
+            zone = pytz.timezone(zonename)
+            for is_dst in (None, False, True):
+                result = zone.localize(wall_time, is_dst=is_dst)
+                self.assertEqual(result.replace(tzinfo=None), wall_time)
+                self.assertEqual(result.utcoffset(), expected_offset)
+
     def testNormalize(self):
         tz = pytz.timezone('US/Eastern')
         dt = datetime(2004, 4, 4, 7, 0, 0, tzinfo=UTC).astimezone(tz)
