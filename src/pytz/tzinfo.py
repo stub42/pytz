@@ -337,7 +337,9 @@ class DstTzInfo(BaseTzInfo):
                 utc_dt = dt - inf[0]
             except OverflowError:
                 # The wall time can be in range even if its UTC time isn't.
-                end = 0 if inf[0] > timedelta(0) else -1
+                end = 0
+                if inf[0] < timedelta(0):
+                    end = -1
                 if inf == self._transition_info[end]:
                     possible_loc_dt.add(dt.replace(tzinfo=tzinfo))
                 continue
