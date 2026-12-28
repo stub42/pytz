@@ -837,6 +837,21 @@ class FixedOffsetTestCase(unittest.TestCase):
         # BaseTzInfo.__str__ returns self.zone, which is None here.
         self.assertEqual(str(pytz.FixedOffset(420)), 'pytz.FixedOffset(420)')
 
+    def test_normalize_stdlib_timezone(self):
+        # DstTzInfo.normalize() must accept aware datetimes whose
+        # tzinfo is not a pytz timezone (and so has no _utcoffset),
+        # such as datetime.timezone or zoneinfo.ZoneInfo.
+        try:
+            from datetime import timezone as stdlib_timezone
+        except ImportError:
+            self.skipTest('datetime.timezone not available')
+        denver = pytz.timezone('America/Denver')
+        for tz in [stdlib_timezone.utc,
+                   stdlib_timezone(timedelta(hours=-5))]:
+            dt = datetime(2020, 6, 1, 12, 0, tzinfo=tz)
+            self.assertEqual(
+                denver.normalize(dt), dt.astimezone(denver))
+
 
 def test_suite():
     suite = unittest.TestSuite()

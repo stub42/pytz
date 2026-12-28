@@ -251,6 +251,13 @@ class DstTzInfo(BaseTzInfo):
         if dt.tzinfo is None:
             raise ValueError('Naive time - no tzinfo set')
 
+        if getattr(dt.tzinfo, '_tzinfos', None) is not self._tzinfos:
+            # dt is not in this timezone (it may not even be a pytz
+            # timezone, e.g. datetime.timezone or zoneinfo.ZoneInfo,
+            # which have no _utcoffset attribute to read), so convert
+            # it the supported way.
+            return dt.astimezone(self)
+
         # Convert dt in localtime to UTC
         offset = dt.tzinfo._utcoffset
         dt = dt.replace(tzinfo=None)
